@@ -1,6 +1,6 @@
 # Harness Agentic Skills
 
-> **TL;DR.** Drop-in AI assistant skills that turn **Claude Code** into a productive operator across **[Harness](https://harness.io) CI/CD & platform**, **[Traceable](https://traceable.ai) API security**, and **[Harness SAST and SCA](https://www.harness.io/products/sast-sca)** (formerly Qwiet AI / ShiftLeft). Clone, gather a handful of tokens, run `setup.sh`, and start asking Claude Code to build pipelines, audit APIs, and scan code.
+> **TL;DR.** Drop-in AI assistant skills that turn **Claude Code** into a productive operator across **[Harness](https://harness.io) CI/CD & platform**, **Traceable API security**, and **Harness SAST and SCA** (formerly Qwiet AI / ShiftLeft). Clone, gather a handful of tokens, run `setup.sh`, and start asking Claude Code to build pipelines, audit APIs, and scan code.
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
