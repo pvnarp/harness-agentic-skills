@@ -1,0 +1,80 @@
+# Harness v1 Pipeline — CI: Container Build with Caching
+#
+# Real Harness v1 YAML (verified against the harness-schema pipeline_v1
+# example library, "ci-docker-build-v1"). Demonstrates:
+#   - v1 root: top-level `pipeline:` with siblings (no `version`/`kind` wrapper)
+#   - Build intelligence + cache
+#   - Multi-step run blocks with container images
+#   - Output variable propagation across steps
+#   - Harness-native expressions: <+pipeline.stages.X.steps.Y.output.outputVariables.Z>
+#
+# Adapt by changing `clone.connector`, `clone.repo`, image registry refs,
+# and the build commands to fit your service.
+
+pipeline:
+  clone:
+    connector: account.github_connector
+    enabled: true
+    ref:
+      name: <+trigger.sourceBranch>
+      type: branch
+    repo: applications/backend-api
+  id: backend_container_build
+  name: Backend Container Build
+  stages:
+    - build-intelligence:
+        enabled: true
+      cache:
+        enabled: true
+        override: false
+        path:
+          - node_modules
+          - .build-cache
+      clone:
+        enabled: true
+      id: Build_Publish
+      name: Build & Publish
+      runtime:
+        vm:
+          os: Linux
+          pool: build_pool
+      steps:
+        - id: Get_Commit_Details
+          name: Get Commit Details
+          run:
+            output:
+              - alias: commitSha
+                name: commitSha
+              - alias: gitShortSha
+                name: gitShortSha
+              - alias: commitMessage
+                name: commitMessage
+            script: |-
+              commitSha=$(git rev-parse HEAD)
+              gitShortSha=$(git rev-parse --short HEAD)
+              commitMessage=$(git show --pretty=format:%s -s HEAD)
+            shell: bash
+        - id: Build_App
+          name: Build App
+          run:
+            container:
+              connector: account.registry_connector
+              image: node:20-alpine
+              cpu: 2000m
+              memory: 4GiB
+            script: |-
+              npm ci
+              npm run build
+              npm run test:ci
+            shell: sh
+        - id: Docker_Build_Push
+          name: Docker Build & Push
+          run:
+            container:
+              connector: account.registry_connector
+              image: docker:24-cli
+            script: |-
+              docker build --rm=true -f Dockerfile -t backend-api .
+              docker tag backend-api registry.example.com/backend-api:<+pipeline.stages.Build_Publish.steps.Get_Commit_Details.output.outputVariables.gitShortSha>
+              docker push registry.example.com/backend-api:<+pipeline.stages.Build_Publish.steps.Get_Commit_Details.output.outputVariables.gitShortSha>
+            shell: sh

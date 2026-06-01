@@ -1,0 +1,19 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "harness-agentic-skills",
+  "description": "Agentic AppSec skills for Harness: CI/CD, API security (Traceable), and static analysis (SAST and SCA).",
+  "owner": {
+    "name": "Harness"
+  },
+  "plugins": [
+    {
+      "name": "harness-agentic-skills",
+      "description": "57 skills covering Harness CI/CD, Traceable API security, and Harness SAST and SCA.",
+      "author": {
+        "name": "Harness"
+      },
+      "source": "./",
+      "category": "security"
+    }
+  ]
+}

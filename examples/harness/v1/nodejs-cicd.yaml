@@ -1,0 +1,66 @@
+# Harness v1 Pipeline — CD: Kubernetes Rolling Deploy with Verify + Rollback
+#
+# Real Harness v1 YAML (verified against the harness-schema pipeline_v1
+# example library, "k8s-rolling-deploy-v1"). Demonstrates:
+#   - v1 root: top-level `pipeline:` with siblings (no `version`/`kind` wrapper)
+#   - `environment.deploy-to` + `service` for CD stages
+#   - Step templates via `template.uses` (k8sDryRunStep, k8sRollingDeployStep,
+#     k8sRollingRollbackStep, Verify) — these are real, account-level templates
+#   - on-failure with retry then stage-rollback
+#   - Stage-level rollback block
+#
+# Adapt by changing `environment.deploy-to`, `service`, and template inputs
+# (e.g., `pruning`, `skip_dry_run`) to fit your target.
+
+pipeline:
+  clone:
+    enabled: false
+  id: k8s_rolling_deploy
+  name: K8s Rolling Deploy
+  stages:
+    - environment:
+        deploy-to: production_cluster
+        id: prod
+        name: prod
+      id: Rolling_Deploy
+      name: Rolling Deploy
+      on-failure:
+        - action:
+            retry:
+              attempts: 2
+              failure-action: stage-rollback
+              interval: 30s
+          errors:
+            - connectivity
+            - delegate-provisioning
+        - action: stage-rollback
+          errors:
+            - all
+      rollback:
+        - id: rollingRollback
+          name: Rolling Rollback
+          template:
+            uses: k8sRollingRollbackStep
+            with:
+              pruning: false
+          timeout: 10m
+      service: backend_service
+      steps:
+        - id: dryRun
+          name: Dry Run
+          template:
+            uses: k8sDryRunStep
+          timeout: 5m
+        - id: rollingDeploy
+          name: Rolling Deploy
+          template:
+            uses: k8sRollingDeployStep
+            with:
+              pruning: true
+              skip_dry_run: false
+          timeout: 10m
+        - id: verify
+          name: Verify Deployment
+          template:
+            uses: Verify
+          timeout: 15m
