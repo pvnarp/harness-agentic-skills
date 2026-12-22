@@ -184,7 +184,7 @@ Enforces:
 - Body line/word count caps
 - No `README.md` inside skill folders
 
-The same checks run via GitHub Actions on every PR.
+The same checks run via GitHub Actions when started by hand.
 
 ## Pull requests
 
