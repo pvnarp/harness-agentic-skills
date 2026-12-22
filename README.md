@@ -518,7 +518,7 @@ harness-agentic-skills/
 │   ├── marketplace.json             # Local marketplace manifest
 │   └── skills/                      # Symlinks to skills/* (used by the plugin)
 ├── .github/
-│   └── workflows/validate-skills.yml  # CI: runs validate-skills.sh on PRs
+│   └── workflows/validate-skills.yml  # CI (manual): runs validate-skills.sh
 ├── scripts/
 │   └── validate-skills.sh           # Frontmatter + format validator
 ├── skills/
@@ -547,7 +547,7 @@ Enforces:
 - Required sections (Instructions, Examples, Performance Notes, Troubleshooting)
 - 5000-word body cap, 500-line warning
 
-GitHub Actions runs the same checks on every PR (`.github/workflows/validate-skills.yml`).
+GitHub Actions runs the same checks when started by hand (`.github/workflows/validate-skills.yml`).
 
 ---
 
